@@ -3,12 +3,14 @@ package main
 import (
 	"bufio"
 	"bytes"
+	_ "embed"
 	"fmt"
 	"os"
 	"strings"
 )
 
-const dictionaryPath = "/usr/share/dict/words"
+//go:embed wordle-words.txt
+var wordleList string
 
 const WORD_LENGTH = 5
 
@@ -33,14 +35,8 @@ func isUpperAlpha(s string) bool {
 }
 
 func loadDictionary() error {
-	file, err := os.Open(dictionaryPath)
-	if err != nil {
-		return err
-	}
-	defer file.Close()
-
 	dictionary = make(map[string]bool)
-	scanner := bufio.NewScanner(file)
+	scanner := bufio.NewScanner(strings.NewReader(wordleList))
 	for scanner.Scan() {
 		word := strings.ToUpper(strings.TrimSpace(scanner.Text()))
 		if len(word) != WORD_LENGTH || !isUpperAlpha(word) {
@@ -93,14 +89,14 @@ type chrPresent map[int8]bool
 
 func main() {
 	if err := loadDictionary(); err != nil {
-		fmt.Printf("failed to load dictionary from %s: %v\n", dictionaryPath, err)
+		fmt.Printf("failed to load word list: %v\n", err)
 		os.Exit(1)
 	}
 
 	chrMapPos := make(map[int]byte)
-	chrMapPos[1] = toUpperByte('A')
-	chrMapPos[4] = toUpperByte('E')
-	chrsNotPresent := []byte("RUIPKLSDHCNM")
+	chrMapPos[1] = 'A'
+	chrMapPos[2] = 'R'
+	chrsNotPresent := []byte("EYUIOPSDCM")
 	for key, ch := range chrsNotPresent {
 		chrsNotPresent[key] = toUpperByte(ch)
 	}
@@ -115,17 +111,16 @@ func main() {
 
 	notValid := make([]chrPresent, WORD_LENGTH)
 	notValid[0] = make(chrPresent)
-	notValid[0]['A'] = true
+	notValid[0]['T'] = true
 	notValid[1] = make(chrPresent)
-	// notValid[1]['D'] = true
-	// notValid[1]['I'] = true
+	// notValid[1]['P'] = true
 	notValid[2] = make(chrPresent)
-	notValid[2]['G'] = true
+	// notValid[2]['O'] = true
 	notValid[3] = make(chrPresent)
-	notValid[3]['G'] = true
-	// notValid[3]['U'] = true
+	// notValid[3]['E'] = true
+	notValid[3]['T'] = true
 	notValid[4] = make(chrPresent)
-	// notValid[4]['D'] = true
+	// notValid[4]['E'] = true
 	slate := []byte{}
 	var gen func(int, []byte)
 	gen = func(pos int, slate []byte) {
